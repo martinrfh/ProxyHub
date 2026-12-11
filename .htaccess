@@ -1,0 +1,15 @@
+# Protect sensitive files if the app directory sits under Apache's web root.
+# Phusion Passenger still routes /webhook and /health to passenger_wsgi.py.
+Options -Indexes
+
+RedirectMatch 404 /\.git
+
+<FilesMatch "^\.(env|htaccess|gitignore)|(\.(db|db-wal|db-shm|db-journal|sqlite|sqlite3|sql|log|lock|py|pyc|md|txt|example|json|ini|cfg|toml|sh))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
